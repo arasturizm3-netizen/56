@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: gpt-api-bridge
+    env: python
+    plan: free
+    region: frankfurt
+
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: gunicorn app:app --bind 0.0.0.0:$PORT --workers 2 --threads 4 --timeout 120
+
+    healthCheckPath: /
+    autoDeploy: true
+
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+      # ====== Backend API ayarları (gizli olanları "sync: false") ======
+      - key: API_BASE
+        value: https://api-coreprod-cluster6.obus.com.tr/api
+      - key: AUTH_BASIC
+        sync: false
+      - key: API_TOKEN
+        sync: false
+      - key: PARTNER_ID
+        value: "2006"
+      - key: BRANCH_ID
+        value: "37"
+      - key: USER_ID
+        value: "330"
+      - key: REQUEST_TIMEOUT
+        value: "25"
